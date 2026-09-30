@@ -200,7 +200,9 @@
     <script src="assets/js/digital-infrastructure.js"></script>
     
     <!-- Public Map Logic -->
-    <script src="assets/js/public-map.js"></script>
+    <script>
+        document.write('<script src="assets/js/public-map.js?v=' + new Date().getTime() + '"><\/script>');
+    </script>
     
     <!-- PWA Registration -->
     <script>
