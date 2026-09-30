@@ -26,11 +26,11 @@ let layerLoaded = {};
 const GISCache = {
     get: (key) => {
         try {
-            const itemStr = localStorage.getItem('public_map_cache_' + key);
+            const itemStr = localStorage.getItem('public_map_cache_v2_' + key);
             if (!itemStr) return null;
             const item = JSON.parse(itemStr);
             if (new Date().getTime() > item.expiry) {
-                localStorage.removeItem('public_map_cache_' + key);
+                localStorage.removeItem('public_map_cache_v2_' + key);
                 return null;
             }
             return item.value;
@@ -39,7 +39,7 @@ const GISCache = {
     set: (key, value, ttlHours = 2) => {
         try {
             const item = { value, expiry: new Date().getTime() + (ttlHours * 3600 * 1000) };
-            localStorage.setItem('public_map_cache_' + key, JSON.stringify(item));
+            localStorage.setItem('public_map_cache_v2_' + key, JSON.stringify(item));
         } catch(e) { console.warn('Local storage cache limit reached'); }
     }
 };
@@ -540,7 +540,7 @@ async function fetchAndRenderLayer(layerKey) {
                 let hData = GISCache.get('houseNumbers');
                 if (!hData) {
                     hData = await new Promise((resolve) => {
-                        const SHEET_URL = 'https://docs.google.com/spreadsheets/d/14nG66q5NgSg3bBVnN2WfHgf0cVeMsKVz87B3QBhxVyo/gviz/tq?tqx=out:csv&sheet=สิ่งปลูกสร้าง';
+                        const SHEET_URL = 'https://docs.google.com/spreadsheets/d/14nG66q5NgSg3bBVnN2WfHgf0cVeMsKVz87B3QBhxVyo/gviz/tq?tqx=out:csv&sheet=สิ่งปลูกสร้าง&t=' + new Date().getTime();
                         Papa.parse(SHEET_URL, {
                             download: true, header: true, skipEmptyLines: true,
                             complete: function(results) { resolve(results.data); },
@@ -637,9 +637,21 @@ function locateUser() {
 }
 
 function viewPublicImage(url) {
+    let imgUrl = url;
+    if (url.includes('drive.google.com')) {
+        let fileId = '';
+        if (url.includes('id=')) fileId = new URL(url).searchParams.get('id');
+        else {
+            const match = url.match(/\/file\/d\/([^\/]+)/);
+            if (match) fileId = match[1];
+        }
+        if (fileId) {
+            imgUrl = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`;
+        }
+    }
     const imgEl = document.getElementById('publicPreviewImageSrc');
     if (imgEl) {
-        imgEl.src = url;
+        imgEl.src = imgUrl;
         const modalEl = document.getElementById('publicImagePreviewModal');
         if (modalEl) {
             const modal = new bootstrap.Modal(modalEl);
@@ -667,7 +679,7 @@ function renderHouseNumbers(filteredData = houseNumbersData) {
         const moo = getVal(['หมู่']);
         const name = getVal(['ชื่อ-สกุล(เจ้าบ้าน)', 'ชื่อ-สกุล']);
         const coords = getVal(['พิกัด']);
-        const imgBuilding = getVal(['ภาพถ่ายสิ่งปลูกสร้าง']);
+        const imgBuilding = getVal(['image1', 'ภาพถ่ายสิ่งปลูกสร้าง']);
 
         if (coords !== '-' && coords !== '') {
             const [latStr, lngStr] = coords.split(',').map(s => s.trim());
@@ -675,10 +687,13 @@ function renderHouseNumbers(filteredData = houseNumbersData) {
             const lng = parseFloat(lngStr);
             
             if (!isNaN(lat) && !isNaN(lng)) {
+                let hasImage = imgBuilding && imgBuilding !== '-' && imgBuilding.length > 5;
+                let markerBgColor = hasImage ? '#3b82f6' : '#f97316';
+                
                 const icon = L.divIcon({
                     className: 'custom-house-marker',
                     html: `
-                        <div style="background-color: #f97316; color: white; width: 26px; height: 26px; border: 2px solid white; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; font-size: 13px; position: relative; z-index: 2;">
+                        <div style="background-color: ${markerBgColor}; color: white; width: 26px; height: 26px; border: 2px solid white; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; font-size: 13px; position: relative; z-index: 2;">
                             <i class="fa-solid fa-house-chimney"></i>
                         </div>
                         <div class="marker-label-house">
@@ -691,7 +706,23 @@ function renderHouseNumbers(filteredData = houseNumbersData) {
                 
                 const marker = L.marker([lat, lng], { icon: icon });
                 
-                let imgTag = imgBuilding !== '-' && imgBuilding.length > 5 ? `<div style="text-align:center;margin-top:5px;"><img src="${imgBuilding}" onclick="viewPublicImage('${imgBuilding}')" style="width:100%;max-height:100px;object-fit:cover;border-radius:5px;cursor:pointer;" title="คลิกเพื่อขยายภาพ"></div>` : '';
+                let imgTag = '';
+                if (imgBuilding && imgBuilding !== '-' && imgBuilding.length > 5) {
+                    let viewUrl = imgBuilding;
+                    let embedUrl = viewUrl;
+                    if (viewUrl.includes('drive.google.com')) {
+                        let fileId = '';
+                        if (viewUrl.includes('id=')) fileId = new URL(viewUrl).searchParams.get('id');
+                        else {
+                            const match = viewUrl.match(/\/file\/d\/([^\/]+)/);
+                            if (match) fileId = match[1];
+                        }
+                        if (fileId) embedUrl = `https://drive.google.com/thumbnail?id=${fileId}&sz=w400`;
+                    }
+                    if (embedUrl.startsWith('http')) {
+                        imgTag = `<div style="text-align:center;margin-top:5px;"><img src="${embedUrl}" onclick="viewPublicImage('${viewUrl}')" style="width:100%;max-height:100px;object-fit:cover;border-radius:5px;cursor:pointer;" title="คลิกเพื่อขยายภาพ" alt="House Image"></div>`;
+                    }
+                }
                 
                 const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
                 const navBtn = `<div class="mt-3"><a href="${navUrl}" target="_blank" class="btn btn-sm btn-primary w-100 fw-bold shadow-sm" style="font-size: 0.8rem; border-radius: 6px; color: white; display: flex; align-items: center; justify-content: center; gap: 0.25rem;"><i class="fa-solid fa-car"></i> นำทางไปยังบ้านหลังนี้</a></div>`;
