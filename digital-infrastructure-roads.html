@@ -93,7 +93,7 @@
         </div>
 
         <!-- Navigation Tabs for different views -->
-        <ul class="nav nav-pills mb-4 text-xs font-semibold" id="pills-tab" role="tablist">
+        <ul class="nav nav-pills mb-3 text-xs font-semibold" id="pills-tab" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" id="tab-list-tab" data-bs-toggle="pill" data-bs-target="#tab-list" type="button" role="tab"><i class="fa-solid fa-list me-1"></i> ทะเบียนบัญชีถนน</button>
             </li>
@@ -106,29 +106,35 @@
         <div class="tab-content" id="pills-tabContent">
             <!-- 1. Road List Tab -->
             <div class="tab-pane fade show active" id="tab-list" role="tabpanel">
+                <!-- Road Type Selection Buttons -->
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <input type="hidden" id="searchRoadType" value="ถนนขึ้นทะเบียนทางหลวง">
+                    <button type="button" id="btnFilterRegisteredRoad" onclick="selectRoadTypeFilter('ถนนขึ้นทะเบียนทางหลวง')" class="btn btn-sm fw-bold px-3 py-2 rounded-xl d-inline-flex align-items-center gap-2 shadow-sm transition-all bg-indigo-600 text-white border border-indigo-600">
+                        <i class="fa-solid fa-road"></i>
+                        <span>ถนนขึ้นทะเบียนทางหลวง</span>
+                        <span id="countRegisteredRoads" class="badge rounded-pill bg-white text-indigo-700 px-2 py-0.5 text-[11px]">0</span>
+                    </button>
+                    <button type="button" id="btnFilterPlanRoad" onclick="selectRoadTypeFilter('ถนนในแผนพัฒนา')" class="btn btn-sm fw-bold px-3 py-2 rounded-xl d-inline-flex align-items-center gap-2 transition-all bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
+                        <i class="fa-solid fa-compass-drafting text-amber-500"></i>
+                        <span>ถนนในแผนพัฒนา</span>
+                        <span id="countPlanRoads" class="badge rounded-pill bg-amber-100 text-amber-800 px-2 py-0.5 text-[11px]">0</span>
+                    </button>
+                </div>
+
                 <!-- Advanced Search filters -->
                 <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm mb-4">
                     <div class="row g-3 text-xs">
-                        <div class="col-md-3">
+                        <div class="col-md-4">
                             <label class="form-label font-bold text-slate-600">ค้นหาชื่อถนน/สายทาง</label>
                             <input type="text" class="form-control" id="searchRoadName" placeholder="ระบุคีย์คำค้น..." oninput="filterRoadsTable()">
                         </div>
-                        <div class="col-md-3">
-                            <label class="form-label font-bold text-slate-600">ประเภทถนน</label>
-                            <select class="form-select" id="searchRoadType" onchange="filterRoadsTable()">
-                                <option value="">-- ทั้งหมด --</option>
-                                <option>ถนนขึ้นทะเบียนทางหลวง</option>
-                                <option>ถนนในแผนพัฒนา</option>
-                                <option>ถนนภายในตำบล</option>
-                            </select>
-                        </div>
-                        <div class="col-md-3">
+                        <div class="col-md-4">
                             <label class="form-label font-bold text-slate-600">ประเภทผิวทาง</label>
                             <select class="form-select" id="searchSurfaceType" onchange="filterRoadsTable()">
                                 <option value="">-- ทั้งหมด --</option>
                             </select>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-4">
                             <label class="form-label font-bold text-slate-600">พื้นที่หมู่บ้าน</label>
                             <select class="form-select" id="searchVillage" onchange="filterRoadsTable()">
                                 <option value="">-- ทั้งหมด --</option>
@@ -330,20 +336,57 @@
                         <!-- กรณีเลือก: ถนนในแผนพัฒนา -->
                         <div class="col-12" id="divPlanFields" style="display: none;">
                             <div class="p-3 bg-amber-50 border border-amber-200 rounded-3">
-                                <div class="row g-2">
-                                    <div class="col-12 text-amber-800 fw-bold text-[10px] mb-1">
-                                        <i class="fa-solid fa-file-invoice-dollar me-1"></i> รายละเอียดข้อมูลประมาณการแผนพัฒนาสายทาง
+                                <div class="row g-2.5">
+                                    <div class="col-12 text-amber-800 fw-bold text-xs mb-1 d-flex align-items-center justify-content-between">
+                                        <span><i class="fa-solid fa-file-invoice-dollar me-1"></i> รายละเอียดข้อมูลประมาณการแผนพัฒนาสายทาง</span>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label text-amber-900">โครงการ</label>
+                                        <input type="text" class="form-control" id="nrProjectName" placeholder="ระบุชื่อโครงการในแผนพัฒนา เช่น โครงการก่อสร้างถนนคอนกรีตเสริมเหล็ก...">
                                     </div>
                                     <div class="col-md-6">
+                                        <label class="form-label text-amber-900">วัตถุประสงค์</label>
+                                        <textarea class="form-control" id="nrObjective" rows="2" placeholder="ระบุวัตถุประสงค์ของโครงการ..."></textarea>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label text-amber-900">เป้าหมาย</label>
+                                        <textarea class="form-control" id="nrTargetGoal" rows="2" placeholder="ระบุเป้าหมายของโครงการ..."></textarea>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label text-amber-900">ตัวชี้วัด (KPI)</label>
+                                        <textarea class="form-control" id="nrKpi" rows="2" placeholder="ระบุตัวชี้วัด (KPI)..."></textarea>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label text-amber-900">ผลที่คาดว่าจะได้รับ</label>
+                                        <textarea class="form-control" id="nrExpectedOutcome" rows="2" placeholder="ระบุผลที่คาดว่าจะได้รับ..."></textarea>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label text-amber-900">หน่วยงานที่รับผิดชอบ</label>
+                                        <input type="text" class="form-control" id="nrResponsibleAgency" placeholder="เช่น กองช่าง" value="กองช่าง">
+                                    </div>
+                                    <div class="col-md-4">
                                         <label class="form-label text-amber-900">ประมาณการงบประมาณพัฒนา (บาท)</label>
                                         <div class="input-group">
                                             <span class="input-group-text bg-white border-end-0 text-amber-600"><i class="fa-solid fa-coins"></i></span>
                                             <input type="number" class="form-control border-start-0" id="nrBudget" placeholder="ระบุงบพัฒนา เช่น 1200000" value="">
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
                                         <label class="form-label text-amber-900">ปีในแผนพัฒนา (พ.ศ.)</label>
                                         <input type="number" class="form-control" id="nrPlanYear" placeholder="เช่น 2569" value="">
+                                    </div>
+                                    <div class="col-12 mt-2">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-1 gap-1">
+                                            <label class="form-label text-amber-900 mb-0"><i class="fa-solid fa-paperclip me-1"></i>ไฟล์แผน (แนบไฟล์ PDF / WORD)</label>
+                                            <a href="https://drive.google.com/drive/folders/10k4t19ZhTOc2OCLb13sWTku85YG0b-8_?usp=sharing" target="_blank" rel="noopener noreferrer" class="badge bg-white text-emerald-700 border border-emerald-300 text-decoration-none px-2 py-1 d-inline-flex align-items-center gap-1 shadow-xs">
+                                                <i class="fa-brands fa-google-drive text-emerald-600"></i> เปิดโฟลเดอร์ Google Drive เก็บไฟล์แผน
+                                            </a>
+                                        </div>
+                                        <input type="file" class="form-control" id="nrPlanFile" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="handlePlanFileSelect(this)">
+                                        <div class="text-[11px] text-amber-700 mt-1">
+                                            <i class="fa-brands fa-google-drive me-1"></i>ระบบจะอัปโหลดไฟล์เอกสารโครงการ (.pdf, .doc, .docx) ไปเก็บไว้ในโฟลเดอร์ Google Drive อัตโนมัติ (Folder ID: <code>10k4t19ZhTOc2OCLb13sWTku85YG0b-8_</code>)
+                                        </div>
+                                        <div id="nrPlanFilePreview" class="mt-2" style="display: none;"></div>
                                     </div>
                                 </div>
                             </div>
@@ -523,6 +566,7 @@
                         <div class="col-md-6 text-md-end"><b>ประเภทผิวจราจร:</b> <span id="vrmSurface"></span> | <b>กว้าง x ยาว:</b> <span id="vrmDimensions"></span> เมตร</div>
                     </div>
                 </div>
+                <div id="vrmPlanDetailsBox" class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-slate-700 mb-2" style="display: none;"></div>
                 <div id="viewRoadMapContainer" style="height: 400px; width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; z-index: 10;"></div>
             </div>
             <div class="modal-footer border-top py-2">
@@ -537,7 +581,7 @@
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/js/supabase-client.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/app.js?v=20260922"></script>
 <script src="assets/js/digital-infrastructure.js"></script>
 <script src="assets/js/shapefile-upload.js"></script>
 <script src="services/gisSpatialService.js"></script>
@@ -554,6 +598,8 @@
     let selectedMarkerIndex = null; // ดัชนีของหมุดที่ผู้ใช้เลือก (สำหรับกดปุ่มลบ)
     let isInsertModeActive = false; // โหมดแทรกหมุดเมื่อคลิกที่เส้น
     let currentEditingRoadId = null; // ID ที่กำลังทำรายการแก้ไข (null = สร้างถนนใหม่)
+    let currentPlanFileUrl = '';
+    let currentPlanFileName = '';
     let viewRoadMapInstance = null; // แผนที่พรีวิวสำหรับกดดูแผนที่
     let mainRoadMapInstance = null;
     let mainRoadMapLayer = L.layerGroup();
@@ -567,8 +613,68 @@
         loadGISUploadHistory();
     });
 
+    function handlePlanFileSelect(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        renderPlanFilePreview(file.name, '');
+    }
+
+    function renderPlanFilePreview(fileName, fileUrl) {
+        const previewEl = document.getElementById('nrPlanFilePreview');
+        if (!previewEl) return;
+        if (!fileName && !fileUrl) {
+            previewEl.style.display = 'none';
+            previewEl.innerHTML = '';
+            return;
+        }
+        const displayName = fileName || 'ไฟล์เอกสารแผนพัฒนา';
+        const isPdf = displayName.toLowerCase().endsWith('.pdf');
+        const iconClass = isPdf ? 'fa-file-pdf text-danger' : 'fa-file-word text-primary';
+        const isDriveUrl = fileUrl && fileUrl.includes('drive.google.com');
+        previewEl.style.display = 'block';
+        previewEl.innerHTML = `
+            <div class="d-flex align-items-center justify-content-between p-2 bg-white border border-amber-300 rounded-2 text-xs">
+                <div class="d-flex align-items-center gap-2 text-truncate">
+                    <i class="fa-solid ${iconClass} fs-6"></i>
+                    <span class="fw-semibold text-slate-700 text-truncate">${displayName}</span>
+                    ${isDriveUrl ? '<span class="badge bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px]"><i class="fa-brands fa-google-drive me-1"></i>Google Drive</span>' : ''}
+                </div>
+                <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                    ${fileUrl ? `<a href="${fileUrl}" ${isDriveUrl ? '' : `download="${displayName}"`} target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline-primary px-2 py-0.5 text-[11px]"><i class="fa-solid fa-up-right-from-square me-1"></i>เปิดไฟล์</a>` : ''}
+                    <button type="button" class="btn btn-xs btn-outline-danger px-2 py-0.5 text-[11px]" onclick="clearAttachedPlanFile()"><i class="fa-solid fa-xmark"></i> ลบไฟล์</button>
+                </div>
+            </div>
+        `;
+    }
+
+    function clearAttachedPlanFile() {
+        const fileInput = document.getElementById('nrPlanFile');
+        if (fileInput) fileInput.value = '';
+        currentPlanFileUrl = '';
+        currentPlanFileName = '';
+        renderPlanFilePreview('', '');
+    }
+
+    function openPlanFile(roadId) {
+        const road = rawRoadsList.find(r => r.id === roadId);
+        if (!road || !road.plan_file_url) return;
+        if (road.plan_file_url.startsWith('http')) {
+            window.open(road.plan_file_url, '_blank', 'noopener,noreferrer');
+            return;
+        }
+        const a = document.createElement('a');
+        a.href = road.plan_file_url;
+        a.download = road.plan_file_name || 'plan_document';
+        a.target = '_blank';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+
     function initNewRoadModal() {
         currentEditingRoadId = null;
+        currentPlanFileUrl = '';
+        currentPlanFileName = '';
         
         // คืนหัวข้อฟอร์มและปุ่มเป็นโหมดบันทึกปกติ
         const modalTitle = document.getElementById('newRoadModalTitle');
@@ -581,8 +687,9 @@
         const form = document.getElementById('newRoadForm');
         if (form) form.reset();
 
-        // กรอกค่าดีฟอลต์สำหรับจุดลงทะเบียนใหม่ (เซ็ตเป็นว่างเพื่อให้กรอกใหม่)
-        document.getElementById('nrRoadType').value = "ถนนขึ้นทะเบียนทางหลวง";
+        // กรอกค่าดีฟอลต์สำหรับจุดลงทะเบียนใหม่ (อ้างอิงตามปุ่มประเภทถนนที่เลือกอยู่)
+        const currentSelectedType = document.getElementById('searchRoadType')?.value || "ถนนขึ้นทะเบียนทางหลวง";
+        document.getElementById('nrRoadType').value = currentSelectedType;
         document.getElementById('nrWidth').value = "";
         document.getElementById('nrLength').value = "";
         document.getElementById('nrVillage').value = "";
@@ -590,8 +697,17 @@
         document.getElementById('nrLng').value = "";
 
         // ล้างสถานะเงื่อนไข
+        document.getElementById('nrProjectName').value = "";
+        document.getElementById('nrObjective').value = "";
+        document.getElementById('nrTargetGoal').value = "";
+        document.getElementById('nrKpi').value = "";
+        document.getElementById('nrExpectedOutcome').value = "";
+        document.getElementById('nrResponsibleAgency').value = "กองช่าง";
         document.getElementById('nrBudget').value = "";
         document.getElementById('nrPlanYear').value = "";
+        const fileInput = document.getElementById('nrPlanFile');
+        if (fileInput) fileInput.value = "";
+        renderPlanFilePreview('', '');
         document.getElementById('nrConstructionYear').value = "";
         document.getElementById('nrStatus').value = "good";
         handleRoadTypeChange();
@@ -641,13 +757,68 @@
     const roadsPerPage = 10;
     let currentRoadsList = [];
 
+    function selectRoadTypeFilter(type) {
+        const input = document.getElementById('searchRoadType');
+        if (input) input.value = type;
+
+        const btnReg = document.getElementById('btnFilterRegisteredRoad');
+        const btnPlan = document.getElementById('btnFilterPlanRoad');
+        const badgeReg = document.getElementById('countRegisteredRoads');
+        const badgePlan = document.getElementById('countPlanRoads');
+
+        if (type === 'ถนนขึ้นทะเบียนทางหลวง') {
+            if (btnReg) {
+                btnReg.className = 'btn btn-sm fw-bold px-3 py-2 rounded-xl d-inline-flex align-items-center gap-2 shadow-sm transition-all bg-indigo-600 text-white border border-indigo-600';
+            }
+            if (badgeReg) {
+                badgeReg.className = 'badge rounded-pill bg-white text-indigo-700 px-2 py-0.5 text-[11px]';
+            }
+            if (btnPlan) {
+                btnPlan.className = 'btn btn-sm fw-bold px-3 py-2 rounded-xl d-inline-flex align-items-center gap-2 transition-all bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+            }
+            if (badgePlan) {
+                badgePlan.className = 'badge rounded-pill bg-amber-100 text-amber-800 px-2 py-0.5 text-[11px]';
+            }
+        } else if (type === 'ถนนในแผนพัฒนา') {
+            if (btnPlan) {
+                btnPlan.className = 'btn btn-sm fw-bold px-3 py-2 rounded-xl d-inline-flex align-items-center gap-2 shadow-sm transition-all bg-amber-500 text-white border border-amber-500';
+                const planIcon = btnPlan.querySelector('i');
+                if (planIcon) planIcon.className = 'fa-solid fa-compass-drafting text-white';
+            }
+            if (badgePlan) {
+                badgePlan.className = 'badge rounded-pill bg-white text-amber-700 px-2 py-0.5 text-[11px]';
+            }
+            if (btnReg) {
+                btnReg.className = 'btn btn-sm fw-bold px-3 py-2 rounded-xl d-inline-flex align-items-center gap-2 transition-all bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+            }
+            if (badgeReg) {
+                badgeReg.className = 'badge rounded-pill bg-indigo-50 text-indigo-700 px-2 py-0.5 text-[11px]';
+            }
+        }
+
+        if (type === 'ถนนขึ้นทะเบียนทางหลวง' && btnPlan) {
+            const planIcon = btnPlan.querySelector('i');
+            if (planIcon) planIcon.className = 'fa-solid fa-compass-drafting text-amber-500';
+        }
+
+        filterRoadsTable();
+    }
+
+    function updateRoadTypeCounts() {
+        const regCount = rawRoadsList.filter(r => r.road_type === 'ถนนขึ้นทะเบียนทางหลวง').length;
+        const planCount = rawRoadsList.filter(r => r.road_type === 'ถนนในแผนพัฒนา').length;
+        const badgeReg = document.getElementById('countRegisteredRoads');
+        const badgePlan = document.getElementById('countPlanRoads');
+        if (badgeReg) badgeReg.textContent = regCount;
+        if (badgePlan) badgePlan.textContent = planCount;
+    }
+
     async function loadRoads() {
         try {
             rawRoadsList = await DigitalInfraService.getRoads();
-            currentRoadsList = rawRoadsList;
-            currentRoadPage = 1;
+            updateRoadTypeCounts();
             updateVillageDropdown();
-            updateRoadsView();
+            filterRoadsTable();
         } catch(e) {
             console.error("Load roads error:", e);
         }
@@ -707,17 +878,27 @@
 
             const hasMap = !!(r.geom && r.geom.coordinates && r.geom.coordinates.length > 0);
             const mapBtnClass = hasMap ? 'btn-outline-indigo' : 'btn-outline-secondary opacity-60';
+            const hasPlanFile = !!(r.plan_file_url);
+            const isPdf = (r.plan_file_name || '').toLowerCase().endsWith('.pdf');
+            const fileBtnHtml = hasPlanFile
+                ? `<button class="btn btn-sm btn-outline-primary px-2 py-1" style="font-size: 11px;" onclick="openPlanFile('${r.id}')" title="เปิดไฟล์แผน: ${r.plan_file_name || 'เอกสารแนบ'}"><i class="fa-solid ${isPdf ? 'fa-file-pdf text-danger' : 'fa-file-word text-primary'}"></i></button>`
+                : '';
+
+            const projectSubText = (r.road_type === 'ถนนในแผนพัฒนา' && r.project_name)
+                ? `<div class="text-[11px] text-amber-700 font-normal mt-0.5"><i class="fa-solid fa-folder-open me-1"></i>${r.project_name}</div>`
+                : '';
 
             return `<tr style="cursor: pointer;" onclick="focusRoadOnMainMap('${r.id}')" title="${hasMap ? 'คลิกเพื่อดูเส้นทางบนแผนที่' : 'ไม่มีพิกัดแนวเส้นทาง'}">
                 <td class="ps-4 text-center" onclick="event.stopPropagation()">
                     <div class="d-flex justify-content-center gap-1">
                         <button class="btn btn-sm ${mapBtnClass} px-2 py-1" style="font-size: 11px;" onclick="viewRoadMap('${r.id}')" title="${hasMap ? 'กดดูแนวเส้นทางบนแผนที่ดาวเทียม' : 'ไม่มีพิกัดแนวเส้นทาง'}"><i class="fa-solid fa-map-location-dot"></i></button>
+                        ${fileBtnHtml}
                         <button class="btn btn-sm btn-outline-warning text-dark fw-semibold px-2 py-1" style="font-size: 11px;" onclick="editRoad('${r.id}')" title="แก้ไข"><i class="fa-solid fa-edit"></i></button>
                         <button class="btn btn-sm btn-outline-danger px-2 py-1" style="font-size: 11px;" onclick="deleteRoad('${r.id}')" title="ลบ"><i class="fa-solid fa-trash"></i></button>
                     </div>
                 </td>
                 <td class="fw-bold text-indigo-600">${r.road_id}</td>
-                <td class="font-semibold text-slate-800">${r.road_name}</td>
+                <td class="font-semibold text-slate-800">${r.road_name}${projectSubText}</td>
                 <td><span class="d-inline-flex align-items-center gap-1"><span style="display:inline-block;width:10px;height:3px;border-radius:2px;background:${DigitalInfraService.getRoadStyle(r).color};flex-shrink:0;"></span>${r.surface_type}</span></td>
                 <td>${r.width} x ${r.length_m}</td>
                 <td>หมู่ ${r.village_no}</td>
@@ -810,7 +991,7 @@
         const village = document.getElementById('searchVillage').value;
 
         const filtered = rawRoadsList.filter(r => {
-            const matchName = !name || r.road_name.toLowerCase().includes(name) || r.road_id.toLowerCase().includes(name);
+            const matchName = !name || (r.road_name && r.road_name.toLowerCase().includes(name)) || (r.road_id && r.road_id.toLowerCase().includes(name)) || (r.project_name && r.project_name.toLowerCase().includes(name));
             const matchType = !type || r.road_type === type;
             const matchSurface = !surface || r.surface_type === surface;
             const matchVillage = !village || r.village_no === village;
@@ -838,9 +1019,37 @@
         };
 
         if (roadType === 'ถนนในแผนพัฒนา') {
+            roadPayload.project_name = document.getElementById('nrProjectName').value.trim();
+            roadPayload.objective = document.getElementById('nrObjective').value.trim();
+            roadPayload.target_goal = document.getElementById('nrTargetGoal').value.trim();
+            roadPayload.kpi = document.getElementById('nrKpi').value.trim();
+            roadPayload.expected_outcome = document.getElementById('nrExpectedOutcome').value.trim();
+            roadPayload.responsible_agency = document.getElementById('nrResponsibleAgency').value.trim();
             roadPayload.budget_amount = parseFloat(document.getElementById('nrBudget').value) || 1000000;
             roadPayload.plan_year = parseInt(document.getElementById('nrPlanYear').value) || 2569;
-            roadPayload.status = 'good'; // แผนพัฒนาให้เซ็ตเป็นดีฟอลต์ (good) หรือค่าคงเดิม
+            roadPayload.status = 'good';
+
+            const fileInput = document.getElementById('nrPlanFile');
+            const selectedFile = fileInput && fileInput.files && fileInput.files[0];
+            if (selectedFile && typeof GISSpatialService !== 'undefined' && GISSpatialService.uploadPlanDocument) {
+                const submitBtnText = document.getElementById('btnSubmitFormText');
+                const origBtnText = submitBtnText ? submitBtnText.textContent : 'บันทึกขึ้นทะเบียน';
+                try {
+                    if (submitBtnText) submitBtnText.textContent = 'กำลังอัปโหลดไฟล์ไปยัง Google Drive...';
+                    const uploaded = await GISSpatialService.uploadPlanDocument(selectedFile, roadPayload.road_id);
+                    if (uploaded) {
+                        roadPayload.plan_file_url = uploaded.url;
+                        roadPayload.plan_file_name = uploaded.name;
+                    }
+                } catch (fileErr) {
+                    console.error("Failed to process attached plan file:", fileErr);
+                } finally {
+                    if (submitBtnText) submitBtnText.textContent = origBtnText;
+                }
+            } else {
+                roadPayload.plan_file_url = currentPlanFileUrl || '';
+                roadPayload.plan_file_name = currentPlanFileName || '';
+            }
         } else {
             roadPayload.construction_year = parseInt(document.getElementById('nrConstructionYear').value) || null;
             roadPayload.status = document.getElementById('nrStatus').value;
@@ -899,6 +1108,35 @@
         document.getElementById('vrmRoadId').textContent = road.road_id;
         document.getElementById('vrmSurface').textContent = road.surface_type;
         document.getElementById('vrmDimensions').textContent = `${road.width} x ${road.length_m}`;
+
+        const planBox = document.getElementById('vrmPlanDetailsBox');
+        if (planBox) {
+            if (road.road_type === 'ถนนในแผนพัฒนา') {
+                planBox.style.display = 'block';
+                const driveFolderBtn = `<a href="https://drive.google.com/drive/folders/10k4t19ZhTOc2OCLb13sWTku85YG0b-8_?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline-success bg-white px-2.5 py-1 fw-bold ms-1"><i class="fa-brands fa-google-drive me-1"></i>โฟลเดอร์ Google Drive</a>`;
+                const fileBtn = road.plan_file_url
+                    ? `<button type="button" class="btn btn-xs btn-outline-primary bg-white px-2.5 py-1 fw-bold" onclick="openPlanFile('${road.id}')"><i class="fa-solid fa-file-arrow-down me-1"></i>เปิดไฟล์แผน (${road.plan_file_name || 'เอกสารแนบ'})</button>${driveFolderBtn}`
+                    : `<span class="text-slate-400 me-1">ไม่มีไฟล์แนบ</span>${driveFolderBtn}`;
+                planBox.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center mb-1.5 border-bottom border-amber-200 pb-1">
+                        <span class="fw-bold text-amber-900"><i class="fa-solid fa-compass-drafting me-1"></i>ข้อมูลโครงการในแผนพัฒนา (พ.ศ. ${road.plan_year || '-'})</span>
+                        <span class="badge bg-amber-500 text-white">งบประมาณ: ${road.budget_amount ? Number(road.budget_amount).toLocaleString() : '-'} บาท</span>
+                    </div>
+                    <div class="row g-2 text-[11px]">
+                        <div class="col-md-6"><b>โครงการ:</b> ${road.project_name || '-'}</div>
+                        <div class="col-md-6"><b>หน่วยงานที่รับผิดชอบ:</b> ${road.responsible_agency || '-'}</div>
+                        <div class="col-md-6"><b>วัตถุประสงค์:</b> ${road.objective || '-'}</div>
+                        <div class="col-md-6"><b>เป้าหมาย:</b> ${road.target_goal || '-'}</div>
+                        <div class="col-md-6"><b>ตัวชี้วัด (KPI):</b> ${road.kpi || '-'}</div>
+                        <div class="col-md-6"><b>ผลที่คาดว่าจะได้รับ:</b> ${road.expected_outcome || '-'}</div>
+                        <div class="col-12 mt-1"><b>ไฟล์แผนพัฒนา:</b> ${fileBtn}</div>
+                    </div>
+                `;
+            } else {
+                planBox.style.display = 'none';
+                planBox.innerHTML = '';
+            }
+        }
 
         const viewModal = new bootstrap.Modal(document.getElementById('viewRoadMapModal'));
         viewModal.show();
@@ -967,6 +1205,8 @@
         if (!road) return;
 
         currentEditingRoadId = id;
+        currentPlanFileUrl = road.plan_file_url || '';
+        currentPlanFileName = road.plan_file_name || '';
 
         // เปลี่ยนหัวข้อและข้อความปุ่มบันทึก
         document.getElementById('newRoadModalTitle').innerHTML = `<i class="fa-solid fa-road text-indigo-600 me-2"></i>แก้ไขข้อมูลและแนวเส้นทางถนน: ${road.road_name}`;
@@ -984,6 +1224,16 @@
         document.getElementById('nrLng').value = road.longitude || '103.472';
 
         // โหลดค่ากล่องเงื่อนไขเชิงลึก
+        document.getElementById('nrProjectName').value = road.project_name || '';
+        document.getElementById('nrObjective').value = road.objective || '';
+        document.getElementById('nrTargetGoal').value = road.target_goal || '';
+        document.getElementById('nrKpi').value = road.kpi || '';
+        document.getElementById('nrExpectedOutcome').value = road.expected_outcome || '';
+        document.getElementById('nrResponsibleAgency').value = road.responsible_agency || 'กองช่าง';
+        const fileInput = document.getElementById('nrPlanFile');
+        if (fileInput) fileInput.value = '';
+        renderPlanFilePreview(currentPlanFileName, currentPlanFileUrl);
+
         if (road.road_type === 'ถนนในแผนพัฒนา') {
             document.getElementById('nrBudget').value = road.budget_amount || 1000000;
             document.getElementById('nrPlanYear').value = road.plan_year || 2569;
