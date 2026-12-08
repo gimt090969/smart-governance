@@ -727,21 +727,45 @@
                                     </a>
                                 </div>
 
-                                <!-- PWA Install Application CTA (Android / iOS Guide) -->
+                                <!-- Android APK Download & PWA / iOS Guide CTA -->
                                 <div id="pwaInstallWrapper" class="mb-4">
-                                    <button type="button" id="pwaInstallBtn" class="btn-pwa-install" aria-label="ติดตั้งแอปลงมือถือ">
+                                    <!-- Android & Desktop Primary: Direct APK Download -->
+                                    <a href="downloads/goodgov-app.apk" download="GOOD-GOV-App.apk" id="apkDownloadBtn" class="btn-pwa-install text-decoration-none" aria-label="ดาวน์โหลดแอป Android APK">
                                         <span class="pwa-icon-box">
-                                            <i id="pwaInstallIcon" class="fa-solid fa-mobile-screen-button"></i>
+                                            <i class="fa-brands fa-android"></i>
                                         </span>
                                         <div class="flex-grow-1 overflow-hidden" style="line-height: 1.3;">
-                                            <div id="pwaInstallTitle" class="fw-bold text-white text-truncate" style="font-size: 0.92rem;">ติดตั้งแอปลงมือถือ</div>
-                                            <div id="pwaInstallSubtitle" class="text-truncate" style="font-size: 0.72rem; color: rgba(255,255,255,0.78);">Android ติดตั้งทันที · iOS ดูวิธีเพิ่มหน้าจอโฮม</div>
+                                            <div class="fw-bold text-white text-truncate" style="font-size: 0.92rem;">ดาวน์โหลดแอป Android (.APK)</div>
+                                            <div class="text-truncate" style="font-size: 0.72rem; color: rgba(255,255,255,0.78);">ติดตั้งลงหน้าจอมือถือได้ทันที (2.5 MB)</div>
                                         </div>
-                                        <span id="pwaInstallBadge" class="pwa-chip pwa-chip-default">ติดตั้งแอป</span>
+                                        <span class="pwa-chip pwa-chip-ready"><i class="fa-solid fa-download me-1"></i>โหลดแอป</span>
+                                    </a>
+
+                                    <!-- Quick links for PWA / iOS Guide (shown below APK button on Android & Desktop) -->
+                                    <div id="pwaSecondaryLinks" class="d-flex justify-content-between align-items-center gap-2 mt-2 px-1">
+                                        <button type="button" id="pwaQuickWebInstallBtn" class="btn btn-link p-0 text-decoration-none" style="font-size: 0.74rem; color: #7dd3fc;">
+                                            <i class="fa-solid fa-bolt me-1"></i>ติดตั้งแบบเว็บแอป (PWA)
+                                        </button>
+                                        <button type="button" id="pwaQuickIosGuideBtn" class="btn btn-link p-0 text-decoration-none" style="font-size: 0.74rem; color: rgba(255,255,255,0.72);" onclick="SmartGovPWA.openGuideModal('ios')">
+                                            <i class="fa-brands fa-apple me-1"></i>วิธีติดตั้งบน iOS
+                                        </button>
+                                    </div>
+
+                                    <!-- iOS Primary Button (shown automatically on iPhone / iPad) -->
+                                    <button type="button" id="pwaInstallBtn" class="btn-pwa-install d-none" aria-label="ติดตั้งแอปลงมือถือ">
+                                        <span class="pwa-icon-box">
+                                            <i id="pwaInstallIcon" class="fa-brands fa-apple"></i>
+                                        </span>
+                                        <div class="flex-grow-1 overflow-hidden" style="line-height: 1.3;">
+                                            <div id="pwaInstallTitle" class="fw-bold text-white text-truncate" style="font-size: 0.92rem;">ติดตั้งแอปลงมือถือ (iOS)</div>
+                                            <div id="pwaInstallSubtitle" class="text-truncate" style="font-size: 0.72rem; color: rgba(255,255,255,0.78);">แตะดูวิธีเพิ่มแอปลงหน้าจอโฮม iPhone / iPad</div>
+                                        </div>
+                                        <span id="pwaInstallBadge" class="pwa-chip pwa-chip-ios">วิธีติดตั้ง</span>
                                     </button>
+
                                     <div id="pwaInstalledBadge" class="pwa-installed-pill d-none">
                                         <i class="fa-solid fa-circle-check text-success"></i>
-                                        <span>กำลังใช้งานในโหมดแอปพลิเคชัน (PWA)</span>
+                                        <span>กำลังใช้งานในโหมดแอปพลิเคชัน GOOD GOV</span>
                                     </div>
                                 </div>
 
@@ -1087,16 +1111,23 @@
                     <div class="tab-content">
                         <!-- Android Guide Pane -->
                         <div class="tab-pane fade show active" id="pwa-android-pane" role="tabpanel" aria-labelledby="pwa-android-tab">
-                            <!-- Direct Install Button (shown automatically if native prompt is available) -->
-                            <button type="button" id="pwaModalDirectInstallBtn" class="btn w-100 fw-bold py-2 mb-3 d-none"
-                                style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; border-radius: 12px; font-size: 0.92rem;">
-                                <i class="fa-solid fa-download me-2"></i>แตะเพื่อติดตั้งแอปทันที (Android)
+                            <!-- Direct APK Download Button -->
+                            <a href="downloads/goodgov-app.apk" download="GOOD-GOV-App.apk" class="btn w-100 fw-bold py-2 mb-2 text-decoration-none d-flex align-items-center justify-content-center gap-2"
+                                style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; border-radius: 12px; font-size: 0.92rem; box-shadow: 0 6px 18px rgba(16,185,129,0.35);">
+                                <i class="fa-brands fa-android fs-5"></i>
+                                <span>ดาวน์โหลดไฟล์ติดตั้ง Android (.APK) · 2.5 MB</span>
+                            </a>
+
+                            <!-- Direct PWA Install Button (shown automatically if native prompt is available) -->
+                            <button type="button" id="pwaModalDirectInstallBtn" class="btn w-100 fw-semibold py-2 mb-3 d-none"
+                                style="background: rgba(59, 130, 246, 0.25); color: #bfdbfe; border: 1px solid rgba(96, 165, 250, 0.45); border-radius: 12px; font-size: 0.85rem;">
+                                <i class="fa-solid fa-bolt me-2"></i>หรือติดตั้งแบบเว็บแอปทันที (Chrome PWA)
                             </button>
 
                             <!-- In-App Browser Notice for Android -->
                             <div id="pwaInAppAlertAndroid" class="pwa-inapp-alert mb-3 d-none">
                                 <div class="fw-bold mb-1"><i class="fa-solid fa-triangle-exclamation me-1"></i>กำลังเปิดผ่านแอป LINE / Facebook</div>
-                                กรุณาแตะปุ่ม <strong>จุด 3 จุด (⋮)</strong> มุมขวาบน แล้วเลือก <strong>"เปิดใน Chrome"</strong> ก่อนจึงจะติดตั้งแอปได้
+                                หากกดดาวน์โหลดไม่เริ่ม ให้แตะปุ่ม <strong>จุด 3 จุด (⋮)</strong> มุมขวาบน แล้วเลือก <strong>"เปิดใน Chrome"</strong> ก่อนครับ
                                 <div class="mt-2">
                                     <button type="button" class="btn btn-sm btn-warning text-dark fw-semibold py-1 px-2" style="font-size: 0.75rem; border-radius: 8px;" onclick="SmartGovPWA.copyAppUrl(this)">
                                         <i class="fa-regular fa-copy me-1"></i>คัดลอกลิงก์เพื่อเปิดใน Chrome
@@ -1104,24 +1135,22 @@
                                 </div>
                             </div>
 
-                            <div class="pwa-step-card">
+                            <div class="pwa-step-card mt-2">
                                 <span class="pwa-step-num">1</span>
                                 <div style="font-size: 0.84rem; line-height: 1.5;">
-                                    เปิดหน้าเว็บนี้ด้วยเบราว์เซอร์ <strong>Google Chrome</strong> บนมือถือ Android แล้วแตะปุ่มเมนู
-                                    <span class="pwa-kbd-icon"><i class="fa-solid fa-ellipsis-vertical"></i></span> ที่มุมขวาบน
+                                    กดปุ่มสีเขียวด้านบนเพื่อดาวน์โหลดไฟล์ <strong>GOOD-GOV-App.apk</strong> ลงในเครื่อง Android
                                 </div>
                             </div>
                             <div class="pwa-step-card">
                                 <span class="pwa-step-num">2</span>
                                 <div style="font-size: 0.84rem; line-height: 1.5;">
-                                    เลือกเมนู <strong>"ติดตั้งแอป" (Install app)</strong> หรือ
-                                    <strong>"เพิ่มลงในหน้าจอหลัก" (Add to Home screen)</strong>
+                                    แตะเปิดไฟล์ <strong>GOOD-GOV-App.apk</strong> ที่ดาวน์โหลดเสร็จ (หากระบบถามสิทธิ์ให้เลือก <strong>"อนุญาตจากแหล่งที่มาไม่รู้จัก"</strong>)
                                 </div>
                             </div>
                             <div class="pwa-step-card mb-0">
                                 <span class="pwa-step-num">3</span>
                                 <div style="font-size: 0.84rem; line-height: 1.5;">
-                                    แตะปุ่ม <strong>"ติดตั้ง" (Install)</strong> เพื่อยืนยัน ระบบจะสร้างไอคอนแอป <strong>GOOD GOV</strong> บนหน้าจอมือถือทันที
+                                    แตะ <strong>"ติดตั้ง" (Install)</strong> ไอคอนแอป <strong>GOOD GOV</strong> จะปรากฏบนหน้าจอมือถือพร้อมใช้งานทันที
                                 </div>
                             </div>
                         </div>
