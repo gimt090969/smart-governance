@@ -133,6 +133,9 @@
 
         const env = getEnv();
         const wrapper = document.getElementById('pwaInstallWrapper');
+        const apkBtn = document.getElementById('apkDownloadBtn');
+        const secondaryLinks = document.getElementById('pwaSecondaryLinks');
+        const quickWebBtn = document.getElementById('pwaQuickWebInstallBtn');
         const btn = document.getElementById('pwaInstallBtn');
         const iconEl = document.getElementById('pwaInstallIcon');
         const titleEl = document.getElementById('pwaInstallTitle');
@@ -141,8 +144,10 @@
         const installedBadge = document.getElementById('pwaInstalledBadge');
         const modalDirectBtn = document.getElementById('pwaModalDirectInstallBtn');
 
-        // Standalone / Already installed state
+        // Standalone / Already installed (APK or PWA) state
         if (env.isStandalone || justInstalled) {
+            if (apkBtn) apkBtn.classList.add('d-none');
+            if (secondaryLinks) secondaryLinks.classList.add('d-none');
             if (btn) btn.classList.add('d-none');
             if (installedBadge) installedBadge.classList.remove('d-none');
             if (modalDirectBtn) modalDirectBtn.classList.add('d-none');
@@ -150,16 +155,14 @@
         }
 
         if (wrapper) wrapper.classList.remove('d-none');
-        if (btn) btn.classList.remove('d-none');
         if (installedBadge) installedBadge.classList.add('d-none');
-
-        if (modalDirectBtn) {
-            modalDirectBtn.classList.toggle('d-none', !deferredPrompt);
-        }
-
-        if (!btn) return;
+        if (modalDirectBtn) modalDirectBtn.classList.toggle('d-none', !deferredPrompt);
 
         if (env.isIOS) {
+            // iOS cannot install .apk — show tailored iOS Home Screen guide button
+            if (apkBtn) apkBtn.classList.add('d-none');
+            if (secondaryLinks) secondaryLinks.classList.add('d-none');
+            if (btn) btn.classList.remove('d-none');
             if (iconEl) iconEl.className = 'fa-brands fa-apple';
             if (titleEl) titleEl.textContent = 'ติดตั้งแอปลงมือถือ (iOS)';
             if (subtitleEl) subtitleEl.textContent = 'แตะดูวิธีเพิ่มแอปลงหน้าจอโฮม iPhone / iPad';
@@ -167,38 +170,18 @@
                 badgeEl.textContent = 'วิธีติดตั้ง';
                 badgeEl.className = 'pwa-chip pwa-chip-ios';
             }
-        } else if (env.isAndroid && deferredPrompt) {
-            if (iconEl) iconEl.className = 'fa-brands fa-android';
-            if (titleEl) titleEl.textContent = 'ติดตั้งแอปลงมือถือ Android';
-            if (subtitleEl) subtitleEl.textContent = 'แตะเพื่อดาวน์โหลดและเพิ่มไอคอนลงหน้าจอทันที';
-            if (badgeEl) {
-                badgeEl.textContent = 'ติดตั้งทันที';
-                badgeEl.className = 'pwa-chip pwa-chip-ready';
-            }
-        } else if (env.isAndroid) {
-            if (iconEl) iconEl.className = 'fa-brands fa-android';
-            if (titleEl) titleEl.textContent = 'ติดตั้งแอปลงมือถือ Android';
-            if (subtitleEl) subtitleEl.textContent = 'เพิ่มแอป GOOD GOV ไว้บนหน้าจอมือถือ';
-            if (badgeEl) {
-                badgeEl.textContent = 'ติดตั้งแอป';
-                badgeEl.className = 'pwa-chip pwa-chip-android';
-            }
-        } else if (deferredPrompt) {
-            if (iconEl) iconEl.className = 'fa-solid fa-download';
-            if (titleEl) titleEl.textContent = 'ติดตั้งแอป GOOD GOV ทันที';
-            if (subtitleEl) subtitleEl.textContent = 'คลิกเพื่อติดตั้งแอปลงเครื่อง (PWA)';
-            if (badgeEl) {
-                badgeEl.textContent = 'ติดตั้งทันที';
-                badgeEl.className = 'pwa-chip pwa-chip-ready';
-            }
-        } else {
-            if (iconEl) iconEl.className = 'fa-solid fa-mobile-screen-button';
-            if (titleEl) titleEl.textContent = 'ติดตั้งแอปลงมือถือ';
-            if (subtitleEl) subtitleEl.textContent = 'Android ติดตั้งทันที · iOS ดูวิธีเพิ่มหน้าจอโฮม';
-            if (badgeEl) {
-                badgeEl.textContent = 'ติดตั้งแอป';
-                badgeEl.className = 'pwa-chip pwa-chip-default';
-            }
+            return;
+        }
+
+        // Android & Desktop: show direct APK download CTA + PWA/iOS quick links
+        if (apkBtn) apkBtn.classList.remove('d-none');
+        if (secondaryLinks) secondaryLinks.classList.remove('d-none');
+        if (btn) btn.classList.add('d-none');
+
+        if (quickWebBtn) {
+            quickWebBtn.innerHTML = deferredPrompt
+                ? '<i class="fa-solid fa-bolt me-1 text-success"></i>ติดตั้งแบบเว็บแอปทันที (PWA)'
+                : '<i class="fa-solid fa-circle-question me-1"></i>วิธีติดตั้งแอป / PWA';
         }
     }
 
@@ -375,12 +358,19 @@
         updateInstallUI();
         optimizeStandaloneNavigation();
 
-        document.querySelectorAll('[data-pwa-install], #pwaInstallBtn').forEach(function (el) {
+        document.querySelectorAll('[data-pwa-install], #pwaInstallBtn, #pwaQuickWebInstallBtn').forEach(function (el) {
             el.addEventListener('click', function (e) {
                 e.preventDefault();
                 triggerInstall();
             });
         });
+
+        const apkBtn = document.getElementById('apkDownloadBtn');
+        if (apkBtn) {
+            apkBtn.addEventListener('click', function () {
+                showToastMessage('กำลังดาวน์โหลด GOOD-GOV-App.apk (2.5 MB) — แตะที่ไฟล์เมื่อโหลดเสร็จเพื่อติดตั้งลงเครื่อง', 'success');
+            });
+        }
 
         const modalDirectBtn = document.getElementById('pwaModalDirectInstallBtn');
         if (modalDirectBtn) {
